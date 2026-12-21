@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Author Submission Quota Checker</title>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      margin:0; padding:0;
+      font-family:"Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size:14px; line-height:1.42857143;
+      color:#333; background-color:#f5f5f5;
+    }
+    a{color:#337ab7; text-decoration:none}
+    a:hover{color:#23527c; text-decoration:underline}
+    .wrap{max-width:1000px; margin:0 auto; padding:20px 15px 40px}
+    .hero{background-color:#fff; border:1px solid #ddd; border-radius:4px; padding:25px 30px; margin-bottom:20px}
+    .eyebrow{display:inline-block; padding:3px 8px; font-size:11px; font-weight:bold; color:#fff; background-color:#337ab7; border-radius:3px; text-transform:uppercase; letter-spacing:.5px}
+    h1{font-size:30px; font-weight:500; margin:12px 0 10px; color:#333}
+    .lead{margin:0; color:#555; font-size:16px; line-height:1.6}
+    .grid{display:grid; grid-template-columns: .94fr 1.06fr; gap:20px; align-items:start}
+    @media (max-width:960px){.grid{grid-template-columns:1fr}}
+    .card{background-color:#fff; border:1px solid #ddd; border-radius:4px; box-shadow:0 1px 1px rgba(0,0,0,.05)}
+    .card-inner{padding:15px 20px 20px}
+    h2{font-size:18px; font-weight:bold; margin:5px 0 10px; padding-bottom:8px; border-bottom:1px solid #eee; color:#333}
+    .card p{color:#555; line-height:1.5}
+    label{display:block; font-size:13px; color:#333; font-weight:bold; margin:0 0 5px}
+    select,input,textarea{
+      width:100%; border:1px solid #ccc; border-radius:4px; color:#555; background-color:#fff; padding:6px 12px; font-size:14px; outline:none;
+      box-shadow:inset 0 1px 1px rgba(0,0,0,.075);
+      transition:border-color ease-in-out .15s, box-shadow ease-in-out .15s;
+    }
+    textarea{min-height:150px; resize:vertical; line-height:1.5; font-family:inherit}
+    select:focus,input:focus,textarea:focus{border-color:#66afe9; box-shadow:inset 0 1px 1px rgba(0,0,0,.075), 0 0 8px rgba(102,175,233,.6)}
+    .field{margin-top:15px}.hint{font-size:12px; color:#737373; line-height:1.45; margin-top:5px}
+    .button-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:15px}
+    button{cursor:pointer; border:1px solid #2e6da4; border-radius:4px; padding:6px 12px; font-weight:normal; font-size:14px; color:#fff; background-color:#337ab7}
+    button:hover{background-color:#286090; border-color:#204d74}
+    button.secondary{background-color:#fff; color:#333; border:1px solid #ccc}
+    button.secondary:hover{background-color:#e6e6e6}
+    .result{border-radius:4px; padding:15px 20px; border:1px solid #ddd; background-color:#fff; margin-bottom:20px}
+    .result.good{border-color:#d6e9c6; background-color:#dff0d8}
+    .result.bad{border-color:#ebccd1; background-color:#f2dede}
+    .result.warn{border-color:#faebcc; background-color:#fcf8e3}
+    .result h2{font-size:22px; margin:0 0 5px; border-bottom:none; padding-bottom:0}
+    .result.good h2, .result.good p{color:#3c763d}
+    .result.bad h2, .result.bad p{color:#a94442}
+    .result.warn h2, .result.warn p{color:#8a6d3b}
+    .result p{margin:0}
+    .numbers{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px}
+    @media (max-width:680px){.numbers{grid-template-columns:1fr}}
+    .metric{border:1px solid #ddd; background-color:#fff; border-radius:4px; padding:10px 12px}.metric b{display:block; font-size:20px; color:#333}.metric span{display:block; color:#737373; font-size:12px; margin-top:2px}
+    .rule-note{margin-top:15px; border:1px solid #bce8f1; border-radius:4px; padding:12px 15px; background-color:#d9edf7; color:#31708f}.rule-note strong{display:block; margin-bottom:5px}.formula{font-family:Menlo,Monaco,Consolas,"Courier New",monospace; font-size:12px; color:#31708f; overflow-wrap:break-word}
+    table{width:100%; border-collapse:collapse; margin-top:12px; font-size:13px; border:1px solid #ddd}th,td{padding:8px; border:1px solid #ddd; text-align:right}th:first-child,td:first-child{text-align:left}th{background-color:#f5f5f5; color:#333; font-size:12px}td{color:#333}tbody tr:nth-child(odd){background-color:#f9f9f9}tr.violate td{color:#a94442; background-color:#f2dede}.muted{color:#737373}
+    .status{margin-top:12px; padding:10px 15px; border-radius:4px; background-color:#f5f5f5; color:#333; border:1px solid #ddd; font-size:13px; display:none}.status.show{display:block}.status.good{border-color:#d6e9c6; background-color:#dff0d8; color:#3c763d}.status.bad{border-color:#ebccd1; background-color:#f2dede; color:#a94442}
+    .smallgrid{display:grid; grid-template-columns:1fr 1fr; gap:12px}@media (max-width:620px){.smallgrid{grid-template-columns:1fr}}
+    .footer{margin-top:20px; color:#737373; font-size:12px; text-align:center}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <span class="eyebrow">Author checker</span>
+      <h1>Check whether your submissions fit the author budget.</h1>
+      <p class="lead">Use the policy embedded in the URL, or choose a rule manually. Enter the number of authors on each of your papers and the checker will add the per-author costs. More details on all the quota rules here: <a href="https://arxiv.org/pdf/2606.10293">https://arxiv.org/pdf/2606.10293</a>. To explore and compare other rules, try the <a href="organizer.html">organizer tool</a>.</p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="card-inner">
+          <h2>1. Policy</h2>
+          <div class="field">
+            <label for="rule">Quota rule</label>
+            <select id="rule"></select>
+          </div>
+          <div id="params"></div>
+          <div id="ruleNote" class="rule-note"></div>
+          <div id="status" class="status"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-inner">
+            <h2>2. Your papers</h2>
+            <div class="field">
+              <label for="papers">Number of authors on each paper</label>
+              <textarea id="papers" placeholder="Example:&#10;1&#10;5&#10;5&#10;20"></textarea>
+              <div class="hint">Use commas, spaces, semicolons, or one paper per line. Each value must be a positive integer.</div>
+            </div>
+          </div>
+        </div>
+        <div id="resultArea" style="margin-top:22px"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const RULES = {
+      fixed: {
+        label: 'Fixed rule',
+        note: 'Each submission costs 1 unit for every listed author, regardless of the number of coauthors.',
+        formula: 'budget = N1; cost f(a) = 1',
+        params: [
+          {key:'N1', label:'Maximum submissions per author', type:'number', min:0.0001, step:'0.1', value:2, hint:'The author budget. Under the fixed rule, this is also the maximum number of papers.'}
+        ]
+      },
+      percapita: {
+        label: 'Per-capita rule',
+        note: 'Each paper costs each author an equal share of one paper.',
+        formula: 'budget = N1; cost f(a) = 1 / a',
+        params: [
+          {key:'N1', label:'Solo-author submission budget N1', type:'number', min:0.0001, step:'0.1', value:2, hint:'A solo paper costs 1, so this is the solo-author limit.'}
+        ]
+      },
+      harmonic: {
+        label: 'Harmonic quota rule',
+        note: 'Solo papers are most expensive; larger collaborations get a discount that decreases harmonically but never reaches zero.',
+        formula: 'budget = N1; cost f(a) = N1/N∞ + (1 − N1/N∞)/H_a',
+        params: [
+          {key:'N1', label:'Solo-author submission limit N1', type:'number', min:0.0001, step:'0.1', value:2, hint:'Maximum submissions for an author submitting only solo-authored papers.'},
+          {key:'Ninf', label:'Infinite-collaboration limit N∞', type:'number', min:0.0001, step:'0.1', value:20, hint:'The asymptotic maximum for very large collaborations. Must be at least N1.'}
+        ]
+      },
+      generalized: {
+        label: 'Generalized harmonic quota rule',
+        note: 'Calibrates the rule at a realistic collaboration size A, so an author on only A-author papers can submit NA papers.',
+        formula: 'budget = N1; calibrated so max papers at A authors = NA',
+        params: [
+          {key:'N1', label:'Solo-author submission limit N1', type:'number', min:0.0001, step:'0.1', value:2, hint:'Maximum submissions for an author submitting only solo-authored papers.'},
+          {key:'A', label:'Large-collaboration size A', type:'number', min:2, step:'1', value:20, hint:'A realistic large author count used for calibration. Must be at least 2.'},
+          {key:'NA', label:'Submission limit at A authors NA', type:'number', min:0.0001, step:'0.1', value:15, hint:'Must be between N1 and A × N1.'}
+        ]
+      }
+    };
+    const el = id => document.getElementById(id);
+    const fmt = n => Number.isFinite(n) ? (Math.abs(n) >= 1000 ? n.toLocaleString(undefined,{maximumFractionDigits:2}) : n.toLocaleString(undefined,{maximumFractionDigits:4})) : '∞';
+    const mathHTML = s => String(s)
+      .replace(/H_A,1/g, 'H<sub>A,1</sub>')
+      .replace(/H_a/g, 'H<sub>a</sub>')
+      .replace(/N∞/g, 'N<sub>∞</sub>')
+      .replace(/N1/g, 'N<sub>1</sub>')
+      .replace(/NA/g, 'N<sub>A</sub>');
+    const q = new URLSearchParams(window.location.search);
+
+    function harmonic(a, p=1){
+      let total = 0;
+      for(let j=1; j<=a; j++) total += 1 / Math.pow(j, p);
+      return total;
+    }
+    function solveP(A, target){
+      const h1 = harmonic(A, 1);
+      const h0 = harmonic(A, 0);
+      if(target <= h1 + 1e-12) return 1;
+      if(target >= h0 - 1e-12) return 0;
+      let lo = 0, hi = 1;
+      for(let i=0; i<80; i++){
+        const mid = (lo + hi) / 2;
+        const h = harmonic(A, mid);
+        if(h > target) lo = mid; else hi = mid;
+      }
+      return (lo + hi) / 2;
+    }
+    function validateNumber(name, value, min){
+      if(!Number.isFinite(value)) throw new Error(`${name} must be a number.`);
+      if(value < min) throw new Error(`${name} must be at least ${min}.`);
+    }
+    function readConfig(){
+      const rule = el('rule').value;
+      const values = {rule};
+      RULES[rule].params.forEach(p => {
+        const v = Number(el(`param-${p.key}`).value);
+        validateNumber(p.label, v, Number(p.min ?? 0));
+        values[p.key] = p.key === 'A' ? Math.round(v) : v;
+      });
+      if(rule === 'harmonic' && values.Ninf < values.N1) throw new Error('N∞ must be at least N1.');
+      if(rule === 'generalized'){
+        if(values.A < 2) throw new Error('A must be at least 2.');
+        if(Math.abs(values.A - Number(el('param-A').value)) > 1e-9) el('param-A').value = values.A;
+        if(values.NA < values.N1) throw new Error('NA must be at least N1.');
+        if(values.NA > values.A * values.N1) throw new Error('NA must be at most A × N1.');
+      }
+      return values;
+    }
+    function model(config){
+      const rule = config.rule;
+      if(rule === 'fixed') return {budget: config.N1, cost:a => 1, details:{description:'Each paper costs 1.'}};
+      if(rule === 'percapita') return {budget: config.N1, cost:a => 1/a, details:{description:'Each paper costs 1 divided by author count.'}};
+      if(rule === 'harmonic'){
+        const ratio = config.N1 / config.Ninf;
+        return {budget: config.N1, cost:a => ratio + (1-ratio)/harmonic(a,1), details:{Ninf: config.Ninf, p:1, description:`N∞ = ${fmt(config.Ninf)}`}};
+      }
+      if(rule === 'generalized'){
+        const H = harmonic(config.A, 1);
+        if(config.N1 * H > config.NA + 1e-10){
+          const Ninf = config.NA * (H - 1) / (H - config.NA/config.N1);
+          const ratio = config.N1 / Ninf;
+          return {budget: config.N1, cost:a => ratio + (1-ratio)/harmonic(a,1), details:{branch:'finite', Ninf, p:1, description:`Computed N∞ = ${fmt(Ninf)} using harmonic form.`}};
+        }
+        const p = solveP(config.A, config.NA / config.N1);
+        return {budget: config.N1, cost:a => 1 / harmonic(a,p), details:{branch:'generalized', Ninf: Infinity, p, description:`Computed p = ${fmt(p)} with N∞ = ∞.`}};
+      }
+      throw new Error('Unknown rule.');
+    }
+    function renderRuleSelect(){
+      el('rule').innerHTML = Object.entries(RULES).map(([key, r]) => `<option value="${key}">${r.label}</option>`).join('');
+    }
+    function renderParams(configFromQuery = false){
+      const rule = el('rule').value;
+      const r = RULES[rule];
+      el('params').innerHTML = r.params.map(p => {
+        const fromQuery = configFromQuery && q.has(p.key) ? q.get(p.key) : p.value;
+        return `<div class="field">
+          <label for="param-${p.key}">${mathHTML(p.label)}</label>
+          <input id="param-${p.key}" name="${p.key}" type="text" min="${p.min}" step="${p.step}" value="${fromQuery}" inputmode="decimal">
+          <div class="hint">${mathHTML(p.hint)}</div>
+        </div>`;
+      }).join('');
+      el('ruleNote').innerHTML = `<strong>${mathHTML(r.note)}</strong><div class="formula">${mathHTML(r.formula)}</div>`;
+      RULES[rule].params.forEach(p => el(`param-${p.key}`).addEventListener('input', autoCheck));
+      autoCheck();
+    }
+    function parsePapers(){
+      const text = el('papers').value.trim();
+      if(!text) throw new Error('Enter at least one paper author count.');
+      const tokens = text.split(/[\s,;]+/).filter(Boolean);
+      const papers = tokens.map((t, i) => {
+        if(!/^\d+$/.test(t)) throw new Error(`Paper ${i+1}: “${t}” is not a positive integer.`);
+        const value = Number(t);
+        if(value < 1) throw new Error(`Paper ${i+1}: author count must be at least 1.`);
+        return value;
+      });
+      return papers;
+    }
+    const escapeHTML = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    function setStatus(message, kind=''){
+      const s = el('status');
+      s.innerHTML = mathHTML(escapeHTML(message));
+      s.className = `status show ${kind}`;
+    }
+    function clearStatus(){ el('status').className = 'status'; el('status').textContent = ''; }
+    function updateLiveStatus(){
+      try{
+        const config = readConfig();
+        const m = model(config);
+        setStatus(`${RULES[config.rule].label}: author budget ${fmt(m.budget)} units. ${m.details.description || ''}`, 'good');
+      }catch(err){ setStatus(err.message, 'bad'); }
+    }
+    function autoCheck(){
+      updateLiveStatus();
+      if(el('papers').value.trim()) check();
+      else el('resultArea').innerHTML = '';
+    }
+    function check(){
+      try{
+        const config = readConfig();
+        const m = model(config);
+        const papers = parsePapers();
+        let running = 0;
+        let firstViolation = null;
+        const rows = papers.map((a, idx) => {
+          const c = m.cost(a);
+          running += c;
+          const remaining = m.budget - running;
+          const violatedHere = firstViolation === null && running > m.budget + 1e-10;
+          if(violatedHere) firstViolation = idx + 1;
+          return {idx:idx+1, a, c, running, remaining, violated: running > m.budget + 1e-10};
+        });
+        const total = running;
+        const ok = total <= m.budget + 1e-10;
+        const remaining = m.budget - total;
+        const headline = ok ? 'Within budget' : 'Budget violated';
+        const detail = ok
+          ? `Your submissions use ${fmt(total)} of ${fmt(m.budget)} units.`
+          : `The first violation occurs at paper ${firstViolation}. Total cost is ${fmt(total)} against a budget of ${fmt(m.budget)}.`;
+        const cls = ok ? 'good' : 'bad';
+        el('resultArea').innerHTML = `
+          <div class="result ${cls}">
+            <h2>${headline}</h2>
+            <p>${detail}</p>
+            <div class="numbers">
+              <div class="metric"><b>${fmt(total)}</b><span>Total cost</span></div>
+              <div class="metric"><b>${fmt(m.budget)}</b><span>Author budget</span></div>
+              <div class="metric"><b>${fmt(remaining)}</b><span>Remaining budget</span></div>
+            </div>
+          </div>
+          <div class="card"><div class="card-inner">
+            <h2>Cost breakdown</h2>
+            <p class="muted">${RULES[config.rule].label}. ${mathHTML(m.details.description || '')}</p>
+            <table aria-label="Submission cost breakdown">
+              <thead><tr><th>Paper</th><th>Authors</th><th>Cost</th><th>Running total</th><th>Remaining</th></tr></thead>
+              <tbody>${rows.map(r => `<tr class="${r.violated?'violate':''}"><td>${r.idx}</td><td>${r.a}</td><td>${fmt(r.c)}</td><td>${fmt(r.running)}</td><td>${fmt(r.remaining)}</td></tr>`).join('')}</tbody>
+            </table>
+          </div></div>`;
+        clearStatus();
+      }catch(err){
+        el('resultArea').innerHTML = `<div class="result warn"><h2>Cannot check yet</h2><p>${mathHTML(escapeHTML(err.message))}</p></div>`;
+        setStatus(err.message, 'bad');
+      }
+    }
+    function initFromQuery(){
+      renderRuleSelect();
+      const requested = q.get('rule');
+      if(requested && RULES[requested]) el('rule').value = requested;
+      renderParams(Boolean(requested));
+      if(q.has('papers')) el('papers').value = q.get('papers');
+    }
+
+    initFromQuery();
+    el('rule').addEventListener('change', () => renderParams(false));
+    el('papers').addEventListener('input', autoCheck);
+    autoCheck();
+  </script>
+</body>
+</html>

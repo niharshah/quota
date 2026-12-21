@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Submission Quota Organizer</title>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      margin:0; padding:0;
+      font-family:"Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size:14px; line-height:1.42857143;
+      color:#333; background-color:#f5f5f5;
+    }
+    a{color:#337ab7; text-decoration:none}
+    a:hover{color:#23527c; text-decoration:underline}
+    .wrap{max-width:1000px; margin:0 auto; padding:20px 15px 40px}
+    .hero{background-color:#fff; border:1px solid #ddd; border-radius:4px; padding:25px 30px; margin-bottom:20px}
+    .eyebrow{display:inline-block; padding:3px 8px; font-size:11px; font-weight:bold; color:#fff; background-color:#337ab7; border-radius:3px; text-transform:uppercase; letter-spacing:.5px}
+    h1{margin:12px 0 10px; font-size:30px; font-weight:500; color:#333}
+    .lead{margin:0; color:#555; font-size:16px; line-height:1.6}
+    .grid{display:grid; grid-template-columns: 1.05fr .95fr; gap:20px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .card{background-color:#fff; border:1px solid #ddd; border-radius:4px; box-shadow:0 1px 1px rgba(0,0,0,.05)}
+    .card-inner{padding:15px 20px 20px}
+    .card h2{margin:5px 0 10px; font-size:18px; font-weight:bold; padding-bottom:8px; border-bottom:1px solid #eee; color:#333}
+    .card p{color:#555; line-height:1.5}
+    label{display:block; font-size:13px; color:#333; font-weight:bold; margin:0 0 5px}
+    select,input,textarea{
+      width:100%; border:1px solid #ccc; border-radius:4px; color:#555;
+      background-color:#fff; padding:6px 12px; font-size:14px; outline:none;
+      box-shadow:inset 0 1px 1px rgba(0,0,0,.075);
+      transition:border-color ease-in-out .15s, box-shadow ease-in-out .15s;
+    }
+    select:focus,input:focus,textarea:focus{border-color:#66afe9; box-shadow:inset 0 1px 1px rgba(0,0,0,.075), 0 0 8px rgba(102,175,233,.6)}
+    .field{margin-top:15px}
+    .hint{font-size:12px; color:#737373; margin-top:5px; line-height:1.45}
+    .rule-note{margin-top:15px; border:1px solid #bce8f1; border-radius:4px; padding:12px 15px; background-color:#d9edf7; color:#31708f}
+    .rule-note strong{display:block; margin-bottom:5px}
+    .formula{font-family:Menlo,Monaco,Consolas,"Courier New",monospace; color:#31708f; font-size:12px; overflow-wrap:break-word}
+    .two{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    @media (max-width:620px){.two{grid-template-columns:1fr}}
+    .button-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:15px}
+    button,.button{
+      cursor:pointer; border:1px solid #2e6da4; border-radius:4px; padding:6px 12px; font-weight:normal; font-size:14px; color:#fff;
+      background-color:#337ab7;
+    }
+    button:hover,.button:hover{background-color:#286090; border-color:#204d74}
+    button.secondary,.button.secondary{background-color:#fff; color:#333; border:1px solid #ccc; text-decoration:none; display:inline-flex; align-items:center}
+    button.secondary:hover,.button.secondary:hover{background-color:#e6e6e6}
+    button:disabled{opacity:.65; cursor:not-allowed}
+    .status{margin-top:12px; padding:10px 15px; border-radius:4px; background-color:#f5f5f5; color:#333; border:1px solid #ddd; font-size:13px; display:none}
+    .status.show{display:block}.status.good{border-color:#d6e9c6; background-color:#dff0d8; color:#3c763d}.status.bad{border-color:#ebccd1; background-color:#f2dede; color:#a94442}
+    .output{margin-top:15px; display:none}
+    .output.show{display:block}
+    .linkbox{display:flex; gap:8px; align-items:stretch}
+    .linkbox input{font-size:12px; font-family:Menlo,Monaco,Consolas,"Courier New",monospace}
+    .linkbox button{white-space:nowrap}
+    @media (max-width:760px){.linkbox{flex-direction:column}}
+    .summary-list{display:grid; gap:10px; margin-top:12px}
+    .pill{border:1px solid #ddd; background-color:#f9f9f9; border-radius:4px; padding:10px 12px}
+    .pill b{display:block; margin-bottom:3px; color:#333}.pill span{color:#555; font-size:13px; line-height:1.45}
+    .preview-table{width:100%; border-collapse:collapse; margin-top:12px; font-size:13px; border:1px solid #ddd}
+    .preview-table th,.preview-table td{padding:8px; border:1px solid #ddd; text-align:right}
+    .preview-table th:first-child,.preview-table td:first-child{text-align:left}
+    .preview-table th{color:#333; background-color:#f5f5f5; font-size:12px}
+    .preview-table td{color:#333}
+    .preview-table tbody tr:nth-child(odd){background-color:#f9f9f9}
+    .muted{color:#737373}
+    .footer{margin-top:20px; color:#737373; font-size:12px; text-align:center}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <span class="eyebrow">Organizer tool</span>
+      <h1>Configure a coauthorship-aware submission quota.</h1>
+      <p class="lead">Choose one of the four quota rules, set the policy parameters, then generate a link for authors. The link opens the author checker with the same rule and parameters already filled in. More details on the quota rules here: <a href="https://arxiv.org/pdf/2606.10293">https://arxiv.org/pdf/2606.10293</a></p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="card-inner">
+          <h2>1. Choose the rule</h2>
+          <div class="field">
+            <label for="rule">Quota rule</label>
+            <select id="rule"></select>
+            <div class="hint">All costs are per author, per submitted paper.</div>
+          </div>
+          <div id="params"></div>
+          <div id="ruleNote" class="rule-note"></div>
+          <div class="button-row">
+            <button id="generate">Generate author-page link</button>
+          </div>
+          <div id="status" class="status"></div>
+          <div id="output" class="output">
+            <label for="authorLink">Author-page link</label>
+            <div class="linkbox">
+              <input id="authorLink" readonly />
+              <button id="copy" type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card">
+        <div class="card-inner">
+          <h2>Policy preview</h2>
+          <p class="muted">This preview shows the per-author budget, the computed generalized parameters when relevant, and example costs for common author counts.</p>
+          <div id="summary" class="summary-list"></div>
+          <table class="preview-table" aria-label="Cost preview table">
+            <thead><tr><th>Authors on paper</th><th>Cost</th><th>Max papers at this size</th></tr></thead>
+            <tbody id="previewRows"></tbody>
+          </table>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const AUTHOR_FILE = 'author.html';
+    const RULES = {
+      fixed: {
+        label: 'Fixed rule',
+        note: 'Each submission costs 1 unit for every listed author, regardless of the number of coauthors.',
+        formula: 'budget = N1; cost f(a) = 1',
+        params: [
+          {key:'N1', label:'Maximum submissions per author', type:'number', min:0.0001, step:'0.1', value:2, hint:'The author budget. Under the fixed rule, this is also the maximum number of papers.'}
+        ]
+      },
+      percapita: {
+        label: 'Per-capita rule',
+        note: 'Each paper costs each author an equal share of one paper.',
+        formula: 'budget = N1; cost f(a) = 1 / a',
+        params: [
+          {key:'N1', label:'Solo-author submission budget N1', type:'number', min:0.0001, step:'0.1', value:2, hint:'A solo paper costs 1, so this is the solo-author limit.'}
+        ]
+      },
+      harmonic: {
+        label: 'Harmonic quota rule',
+        note: 'Solo papers are most expensive; larger collaborations get a discount that decreases harmonically but never reaches zero.',
+        formula: 'budget = N1; cost f(a) = N1/N∞ + (1 − N1/N∞)/H_a',
+        params: [
+          {key:'N1', label:'Solo-author submission limit N1', type:'number', min:0.0001, step:'0.1', value:2, hint:'Maximum submissions for an author submitting only solo-authored papers.'},
+          {key:'Ninf', label:'Infinite-collaboration limit N∞', type:'number', min:0.0001, step:'0.1', value:20, hint:'The asymptotic maximum for very large collaborations. Must be at least N1.'}
+        ]
+      },
+      generalized: {
+        label: 'Generalized harmonic quota rule',
+        note: 'Calibrates the rule at a realistic collaboration size A, so an author on only A-author papers can submit NA papers.',
+        formula: 'budget = N1; calibrated so max papers at A authors = NA',
+        params: [
+          {key:'N1', label:'Solo-author submission limit N1', type:'number', min:0.0001, step:'0.1', value:2, hint:'Maximum submissions for an author submitting only solo-authored papers.'},
+          {key:'A', label:'Collaboration size A', type:'number', min:2, step:'1', value:10, hint:'A realistic author count for collaborations used for calibration. Must be at least 2.'},
+          {key:'NA', label:'Submission limit at A authors NA', type:'number', min:0.0001, step:'0.1', value:12, hint:'Must be between N1 and A × N1.'}
+        ]
+      }
+    };
+
+    const examples = [1,2,3,5,10,20,40];
+    const el = id => document.getElementById(id);
+    const fmt = n => Number.isFinite(n) ? (Math.abs(n) >= 1000 ? n.toLocaleString(undefined,{maximumFractionDigits:2}) : n.toLocaleString(undefined,{maximumFractionDigits:4})) : '∞';
+    const mathHTML = s => String(s)
+      .replace(/H_A,1/g, 'H<sub>A,1</sub>')
+      .replace(/H_a/g, 'H<sub>a</sub>')
+      .replace(/N∞/g, 'N<sub>∞</sub>')
+      .replace(/N1/g, 'N<sub>1</sub>')
+      .replace(/NA/g, 'N<sub>A</sub>');
+
+    function harmonic(a, p=1){
+      let total = 0;
+      for(let j=1; j<=a; j++) total += 1 / Math.pow(j, p);
+      return total;
+    }
+    function solveP(A, target){
+      const h1 = harmonic(A, 1);
+      const h0 = harmonic(A, 0);
+      if(target <= h1 + 1e-12) return 1;
+      if(target >= h0 - 1e-12) return 0;
+      let lo = 0, hi = 1;
+      for(let i=0; i<80; i++){
+        const mid = (lo + hi) / 2;
+        const h = harmonic(A, mid);
+        if(h > target) lo = mid; else hi = mid;
+      }
+      return (lo + hi) / 2;
+    }
+    function validateNumber(name, value, min){
+      if(!Number.isFinite(value)) throw new Error(`${name} must be a number.`);
+      if(value < min) throw new Error(`${name} must be at least ${min}.`);
+    }
+    function readConfig(){
+      const rule = el('rule').value;
+      const values = {rule};
+      RULES[rule].params.forEach(p => {
+        const raw = el(`param-${p.key}`).value;
+        const v = Number(raw);
+        validateNumber(p.label, v, Number(p.min ?? 0));
+        values[p.key] = p.key === 'A' ? Math.round(v) : v;
+      });
+      if(rule === 'harmonic' && values.Ninf < values.N1) throw new Error('N∞ must be at least N1.');
+      if(rule === 'generalized'){
+        if(values.A < 2) throw new Error('A must be at least 2.');
+        if(Math.abs(values.A - Number(el('param-A').value)) > 1e-9) el('param-A').value = values.A;
+        if(values.NA < values.N1) throw new Error('NA must be at least N1.');
+        if(values.NA > values.A * values.N1) throw new Error('NA must be at most A × N1.');
+      }
+      return values;
+    }
+    function model(config){
+      const rule = config.rule;
+      if(rule === 'fixed') return {budget: config.N1, cost:a => 1, details:{}};
+      if(rule === 'percapita') return {budget: config.N1, cost:a => 1/a, details:{}};
+      if(rule === 'harmonic'){
+        const ratio = config.N1 / config.Ninf;
+        return {budget: config.N1, cost:a => ratio + (1-ratio)/harmonic(a,1), details:{Ninf: config.Ninf, p:1}};
+      }
+      if(rule === 'generalized'){
+        const H = harmonic(config.A, 1);
+        if(config.N1 * H > config.NA + 1e-10){
+          const Ninf = config.NA * (H - 1) / (H - config.NA/config.N1);
+          const ratio = config.N1 / Ninf;
+          return {budget: config.N1, cost:a => ratio + (1-ratio)/harmonic(a,1), details:{branch:'finite', Ninf, p:1, H_A_1:H}};
+        }
+        const p = solveP(config.A, config.NA / config.N1);
+        return {budget: config.N1, cost:a => 1 / harmonic(a,p), details:{branch:'generalized', Ninf: Infinity, p, H_A_1:H}};
+      }
+      throw new Error('Unknown rule.');
+    }
+    function renderRuleSelect(){
+      el('rule').innerHTML = Object.entries(RULES).map(([key, r]) => `<option value="${key}">${r.label}</option>`).join('');
+    }
+    function renderParams(){
+      const r = RULES[el('rule').value];
+      el('params').innerHTML = r.params.map(p => `
+        <div class="field">
+          <label for="param-${p.key}">${mathHTML(p.label)}</label>
+          <input id="param-${p.key}" name="${p.key}" type="text" min="${p.min}" step="${p.step}" value="${p.value}" inputmode="decimal">
+          <div class="hint">${mathHTML(p.hint)}</div>
+        </div>`).join('');
+      el('ruleNote').innerHTML = `<strong>${mathHTML(r.note)}</strong><div class="formula">${mathHTML(r.formula)}</div>`;
+      RULES[el('rule').value].params.forEach(p => el(`param-${p.key}`).addEventListener('input', updatePreview));
+      updatePreview();
+    }
+    const escapeHTML = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    function setStatus(message, kind=''){
+      const s = el('status');
+      s.innerHTML = mathHTML(escapeHTML(message));
+      s.className = `status show ${kind}`;
+    }
+    function clearStatus(){ el('status').className = 'status'; el('status').textContent = ''; }
+    function updatePreview(){
+      try{
+        const config = readConfig();
+        const m = model(config);
+        const details = [];
+        details.push(`<div class="pill"><b>Author budget</b><span>${fmt(m.budget)} units</span></div>`);
+        details.push(`<div class="pill"><b>Selected rule</b><span>${RULES[config.rule].label}</span></div>`);
+        if(config.rule === 'generalized'){
+          const branch = m.details.branch === 'finite'
+            ? `Uses the harmonic form with computed N∞ = ${fmt(m.details.Ninf)}.`
+            : `Uses generalized harmonic order p = ${fmt(m.details.p)} with N∞ = ∞.`;
+          details.push(`<div class="pill"><b>Calibration</b><span>${mathHTML(branch)}</span></div>`);
+        }
+        if(config.rule === 'harmonic') details.push(`<div class="pill"><b>Asymptotic limit</b><span>${mathHTML(`N∞ = ${fmt(config.Ninf)}`)}</span></div>`);
+        el('summary').innerHTML = details.join('');
+        el('previewRows').innerHTML = examples.map(a => {
+          const c = m.cost(a);
+          return `<tr><td>${a}</td><td>${fmt(c)}</td><td>${fmt(m.budget / c)}</td></tr>`;
+        }).join('');
+        clearStatus();
+      }catch(err){
+        el('summary').innerHTML = `<div class="pill"><b>Needs valid parameters</b><span>${mathHTML(escapeHTML(err.message))}</span></div>`;
+        el('previewRows').innerHTML = '';
+        setStatus(err.message, 'bad');
+      }
+    }
+    async function generateLink(){
+      try{
+        const config = readConfig();
+        const url = new URL(AUTHOR_FILE, window.location.href);
+        url.search = '';
+        url.searchParams.set('rule', config.rule);
+        Object.entries(config).forEach(([k,v]) => { if(k !== 'rule') url.searchParams.set(k, String(v)); });
+        el('authorLink').value = url.href;
+        el('output').className = 'output show';
+        await copyLink();
+      }catch(err){
+        el('output').className = 'output';
+        setStatus(err.message, 'bad');
+      }
+    }
+    async function copyLink(){
+      const link = el('authorLink').value;
+      if(!link) return;
+      try{
+        await navigator.clipboard.writeText(link);
+        setStatus('Copied link to clipboard.', 'good');
+      }catch(_){
+        el('authorLink').select();
+        document.execCommand('copy');
+        setStatus('Link selected and copied if your browser allows it.', 'good');
+      }
+    }
+
+    renderRuleSelect();
+    el('rule').value = 'generalized';
+    renderParams();
+    el('rule').addEventListener('change', renderParams);
+    el('generate').addEventListener('click', generateLink);
+    el('copy').addEventListener('click', copyLink);
+  </script>
+</body>
+</html>
